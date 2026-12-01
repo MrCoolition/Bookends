@@ -15,7 +15,7 @@ export const SPREADSHEET_HEADERS = {
   "Client bookends": ["Client code", "Bookend name", "Purpose", "Phase", "Enforcement", "Cadence", "Every", "Anchor date", "Window days", "Notice days", "Until date", "Excluded dates", "Notes", "Rule ID", "Client ID", "Revision", "Active"],
   People: ["Person name", "HOME code", "Owner name", "Delivery roles", "Skills", "Designation", "Record ID", "Revision", "Active"],
   Missions: ["Mission name", "Client code", "Record ID", "Revision", "Active"],
-  Engagements: ["Engagement name", "Client code", "SOW reference", "Status", "Signed on", "Start date", "End date", "Outcomes", "Source", "Record ID", "Revision", "Active", "Pipeline stage", "Confidence %", "Expected close"],
+  Engagements: ["Engagement name", "Client code", "SOW reference", "Status", "Signed on", "Start date", "End date", "Outcomes", "Source", "Record ID", "Revision", "Active", "Pipeline stage", "Confidence %", "Expected close", "Extends engagement ID"],
   "Engagement roles": ["Engagement name", "Client code", "Role name", "Headcount", "Allocation %", "Skills", "Responsibilities", "Start date", "End date", "Role ID", "Engagement ID", "Revision", "Selected people IDs"],
   Roles: ["Name", "Description", "Record ID", "Revision", "Active"],
   Skills: ["Name", "Description", "Record ID", "Revision", "Active"],
@@ -349,6 +349,9 @@ function buildPlan(store: LocalAdminStore, workbook: SpreadsheetWorkbook) {
         const current = found.existing?.engagement;
         const read = (header: string, fallback: string) => row.columns.has(header) ? value(header) : fallback;
         const engagement: EngagementPlan = { ...current, version: 1, sowReference: read("SOW reference", current?.sowReference ?? ""), status: (read("Status", current?.status ?? "draft") || "draft") as EngagementPlan["status"], signedOn: read("Signed on", current?.signedOn ?? "") || null, start: value("Start date"), end: value("End date"), outcomes: read("Outcomes", current?.outcomes ?? ""), roles: current?.roles ?? [] };
+        const extensionOf = read("Extends engagement ID", current?.extensionOf ?? "");
+        if (extensionOf) engagement.extensionOf = extensionOf;
+        else delete engagement.extensionOf;
         const source = read("Source", current?.source ?? "").toLocaleLowerCase("en-US");
         if (source && source !== "direct" && source !== "sow") { rowIssue(row, "Source", "Choose direct or sow, or leave blank for the original SOW interpretation."); continue; }
         if (source === "direct" || source === "sow") engagement.source = source; else delete engagement.source;

@@ -62,6 +62,8 @@ export const engagementRoleSchema = z.object({
 export type EngagementRole = z.infer<typeof engagementRoleSchema>;
 
 export const engagementPlanSchema = z.object({
+  /** The engagement whose delivery window this opportunity would extend. */
+  extensionOf: z.uuid().optional(),
   version: z.literal(1), sowReference: text(200, false), status: z.enum(["draft", "signed", "complete"]),
   signedOn: date.nullable(), start: date, end: date, outcomes: text(4000, false),
   /** Omission preserves the original SOW-backed interpretation of existing plans. */

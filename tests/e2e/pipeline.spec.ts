@@ -92,6 +92,35 @@ async function potentialForm(page: Page, name = "New application opportunity") {
   return dialog;
 }
 
+test("closing work opens a linked extension and the teammate's next placement", async ({ page }) => {
+  const state = await mockWorkspace(page);
+  const source = state.store.data.missions.find(item => item.engagement?.status === "signed")!;
+  const teammate = state.store.data.resources.find(item => item.id === source.engagement!.roles[0].selectedResourceIds![0])!;
+  await page.clock.setFixedTime(new Date("2027-03-01T12:00:00Z"));
+  await page.goto(`/studio?closing=${source.id}`);
+  await expect(page.getByText("30 days left", { exact: true })).toBeVisible();
+  await expect(page.getByText("No next placement recorded", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Draft an extension" }).click();
+  const draft = page.getByRole("dialog", { name: "Draft extension" });
+  await expect(draft.getByLabel("Start date", { exact: true })).toHaveValue("2027-04-01");
+  await expect(draft.getByLabel("End date", { exact: true })).toHaveValue("");
+  expect(state.writes).toHaveLength(0);
+  await draft.getByRole("button", { name: "3 months" }).click();
+  await draft.getByRole("button", { name: "Save potential", exact: true }).click();
+  await expect(draft).toHaveCount(0);
+  const extension = state.store.data.missions.find(item => item.engagement?.extensionOf === source.id);
+  expect(extension?.engagement).toMatchObject({ status: "draft", end: "2027-06-30", roles: [{ end: "2027-06-30", start: "2027-04-01" }] });
+  expect(state.store.data.forecast?.commitments).toHaveLength(1);
+  await page.goto(`/studio?closing=${source.id}`);
+  await expect(page.getByRole("link", { name: "Review potential extension" })).toBeVisible();
+  await page.getByRole("link", { name: `Review placement for ${teammate.name}` }).click();
+  await expect(page.getByRole("tab", { name: "Capacity" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Add commitment", exact: true }).click();
+  const placement = page.getByRole("dialog", { name: "Add commitment" });
+  await expect(placement.getByRole("combobox", { name: "Person", exact: true })).toHaveValue(teammate.id);
+  await expect(placement.getByLabel("Commitment start")).toHaveValue("2027-04-01");
+});
+
 test("a potential SOW saves configurable role demand and remains separate from signed delivery", async ({ page }) => {
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   const state = await mockWorkspace(page), originals = structuredClone(state.store.data.missions);

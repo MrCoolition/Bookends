@@ -1,0 +1,67 @@
+.section {
+  padding: clamp(22px, 3vw, 44px) 0 30px;
+}
+.header, .deadline, .ends, .placementHeading, .sales > div, .asOf, .countdown, .plan, .extension {
+  display: flex;
+  align-items: center;
+}
+.header, .deadline, .ends { justify-content: space-between; gap: 16px; }
+.header { margin-bottom: 19px; flex-wrap: wrap; }
+.header h1 { font-size: clamp(31px, 3.5vw, 51px); }
+.header p, .asOf, .choose { color: #56627a; font-size: 13px; }
+.header p { margin-top: 6px; }
+.asOf { gap: 7px; }
+.choose { display: grid; gap: 4px; max-width: 100%; }
+.choose select { width: 100%; max-width: 430px; }
+.board { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.3fr); border: 1px solid #dce1ed; border-radius: 18px; overflow: hidden; background: white; }
+.engagement, .placements { padding: clamp(19px, 2.4vw, 34px); min-width: 0; }
+.engagement { background: #202a45; color: white; }
+.client { font-weight: 650; color: #c3cfff; font-size: 14px; overflow-wrap: anywhere; }
+.countdown { gap: 7px; border: 1px solid #ffb39570; border-radius: 30px; padding: 5px 12px; color: #ffd0ba; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.countdown i { width: 7px; height: 7px; border-radius: 50%; background: #ffa483; }
+.plan { gap: 12px; justify-content: flex-start; width: fit-content; margin: 12px 0 21px; }
+.plan h2 { color: white; font-size: clamp(22px, 2.7vw, 37px); line-height: 1.11; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.plan:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+.plan svg { flex: 0 0 auto; color: #bbcaf0; }
+.track { height: 6px; background: #505b76; border-radius: 5px; }
+.track > span { display: block; height: 100%; background: #929fff; border-radius: inherit; position: relative; }
+.track > span::after { content: ""; position: absolute; right: -3px; top: -2px; width: 10px; height: 10px; background: #f6f5ff; border-radius: 50%; }
+.ends { margin-top: 10px; color: #bec8de; font-size: 11px; }
+.ends strong { display: block; color: #fbfbff; font-size: 13px; margin-top: 2px; font-weight: 550; }
+.ends > :last-child { text-align: right; }
+.sales { border-top: 1px solid #46516a; margin-top: 20px; padding-top: 15px; }
+.sales > div { gap: 8px; color: #ffb99c; font-size: 14px; }
+.sales p { margin: 6px 0 13px; color: #e3e7f1; font-size: 13px; line-height: 1.45; }
+.engagement .extension { width: fit-content; gap: 12px; border-radius: 7px; background: #ffd0b9; color: #28263a; min-height: 40px; padding: 8px 14px; font-weight: 650; font-size: 13px; }
+.extension:hover { background: #ffe2d3; }
+.placementHeading { gap: 10px; color: #3651c1; }
+.placementHeading h2 { font-size: clamp(21px, 2.1vw, 29px); color: #202740; letter-spacing: -.04em; }
+.placements .summary { font-size: 14px; line-height: 1.5; color: #4a5671; margin: 4px 0 15px; }
+.people { list-style: none; padding: 0; margin: 0; max-height: 288px; overflow-y: auto; }
+.person { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; border-top: 1px solid #e1e4ec; padding: 12px 4px; }
+.person:hover { background: #f5f7ff; }
+.person:focus-visible { outline-offset: -3px; }
+.person > svg { color: #66749a; }
+.initials { display: grid; place-items: center; min-width: 33px; height: 33px; background: #e9edff; color: #334b9c; border-radius: 9px; font-size: 11px; font-weight: 700; }
+.identity { min-width: 0; }
+.identity strong, .identity small { display: block; overflow-wrap: anywhere; }
+.identity strong { font-size: 14px; }
+.identity small { margin-top: 3px; font-size: 11px; color: #59647a; }
+.status { background: #fff1e6; color: #814318; padding: 4px 8px; border-radius: 5px; font-size: 11px; line-height: 1.4; }
+.status[data-status="covered"] { color: #294988; background: #edf1ff; }
+.placements .note { font-size: 11px; line-height: 1.5; color: #64718a; margin-top: 12px; }
+@media (max-width: 900px) {
+  .board { grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); }
+  .person { grid-template-columns: auto 1fr auto; row-gap: 3px; }
+  .status { grid-column: 2; width: fit-content; }
+  .person > svg { grid-row: 1 / 3; grid-column: 3; }
+  .initials { grid-row: span 2; }
+}
+@media (max-width: 680px) {
+  .board { grid-template-columns: 1fr; }
+  .header { gap: 10px; }
+  .asOf { font-size: 11px; }
+  .section { padding-bottom: 18px; }
+  .sales p { margin-bottom: 9px; }
+  .sales { margin-top: 14px; }
+}

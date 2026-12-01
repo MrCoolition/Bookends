@@ -123,6 +123,10 @@ function validateLinks(data: AdminBootstrap) {
   for (const mission of data.missions) {
     const client = data.clients.find(client => client.id === mission.clientId);
     ensure(client && (!mission.active || client.active), "invalid_reference", "Every active mission needs an active client.");
+    if (mission.engagement?.extensionOf) {
+      const parent = data.missions.find(item => item.id === mission.engagement?.extensionOf);
+      ensure(parent?.engagement && parent.id !== mission.id && parent.clientId === mission.clientId, "invalid_reference", "Choose a source engagement for the same client.");
+    }
     if (mission.engagement) {
       // A backup may retain an archived teammate's history, but cannot reference
       // a teammate that does not exist in the restored workspace.
