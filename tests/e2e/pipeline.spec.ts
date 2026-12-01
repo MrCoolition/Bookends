@@ -92,6 +92,31 @@ async function potentialForm(page: Page, name = "New application opportunity") {
   return dialog;
 }
 
+test("the project Gantt opens the portfolio on the same engagement and compares potential work", async ({ page }) => {
+  const state = await mockWorkspace(page);
+  const source = state.store.data.missions.find(item => item.engagement?.status === "signed")!;
+  await page.clock.setFixedTime(new Date("2027-02-02T12:00:00Z"));
+  await page.goto(`/studio?engagement=${source.id}`);
+  await page.getByRole("link", { name: "View all projects" }).click();
+  await expect(page).toHaveURL(new RegExp(`/studio/portfolio\\?focus=${source.id}`));
+  await expect(page.getByRole("heading", { name: "Portfolio timeline" })).toBeVisible();
+  const chart = page.getByRole("region", { name: "Engagement dates by month" });
+  const booked = chart.getByRole("button", { name: /Signed platform/ });
+  const potential = chart.getByRole("button", { name: /Potential analytics/ });
+  await expect(booked).toHaveAttribute("aria-pressed", "true");
+  await potential.click();
+  await expect(page.getByRole("article", { name: "Selected engagement" })).toContainText("Potential analytics");
+  await page.getByRole("checkbox", { name: "Show potential SOWs" }).uncheck();
+  await expect(potential).toHaveCount(0);
+  await expect(booked).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("combobox", { name: "Timeline horizon" }).selectOption("12");
+  await page.getByRole("button", { name: "Next timeline period" }).click();
+  await expect(page.getByText("No engagements in this period")).toBeVisible();
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await expect(booked).toBeVisible();
+  expect(state.writes).toHaveLength(0);
+});
+
 test("closing work opens a linked extension and the teammate's next placement", async ({ page }) => {
   const state = await mockWorkspace(page);
   const source = state.store.data.missions.find(item => item.engagement?.status === "signed")!;

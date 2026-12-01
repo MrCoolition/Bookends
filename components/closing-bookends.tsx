@@ -72,7 +72,10 @@ export function ClosingBookends({ items, missions, today, heading }: Props) {
         <div className={styles.sales}>
           <div>{signed ? <CircleCheck size={16}/> : <Flag size={16}/>}<strong>{signed ? "Signed extension" : "Extension opportunity"}</strong></div>
           <p>{signed ? `Follow-on work starts ${labelDate(signed.engagement!.start)}.` : potential ? "A potential extension is already in the pipeline." : `Confirm whether ${item.clientName} needs the team beyond ${labelDate(item.end)}.`}</p>
-          <a className={styles.extension} href={action.href}>{action.label}<ArrowRight size={16}/></a>
+          <nav className={styles.actions} aria-label="Engagement actions">
+            <a className={styles.extension} href={action.href}>{action.label}<ArrowRight size={16}/></a>
+            <a className={styles.portfolio} href={`/studio/portfolio?focus=${item.missionId}`}>View on portfolio timeline <ArrowUpRight size={15}/></a>
+          </nav>
         </div>
       </article>
       <article className={styles.placements}>

@@ -60,6 +60,13 @@ export function PipelineStudio({ data, save, refresh, onSignOut }: Props) {
     if (openedQuery.current) return;
     openedQuery.current = true;
     const query = new URLSearchParams(window.location.search);
+    const selectedScenario = data.forecast?.scenarios.find(item => item.id === query.get("scenario"));
+    if (selectedScenario) {
+      setScenario(structuredClone(selectedScenario));
+      setAsOf(selectedScenario.asOf || today());
+      setMonths(selectedScenario.horizonMonths || 12);
+      return;
+    }
     const opportunity = data.missions.find(item => item.id === query.get("opportunity") && item.active && item.engagement?.status === "draft" && item.engagement.source !== "direct");
     if (opportunity) {
       setPotential(opportunity);
@@ -81,7 +88,7 @@ export function PipelineStudio({ data, save, refresh, onSignOut }: Props) {
       setSearch(person.name);
       setTab("capacity");
     }
-  }, [data.missions, data.resources]);
+  }, [data.missions, data.resources, data.forecast]);
   function changeScenario(change: Partial<ForecastScenario>) { if (lock.current) return; setScenario(current => ({ ...current, ...change })); setDirty(true); setNotice(""); setError(""); }
   function selectOpportunity(missionId: string, change: Partial<ForecastScenario["selections"][number]>) { const current = scenario.selections.find(item => item.missionId === missionId) || { missionId, included: false, shiftDays: 0, teamScale: 1 }; changeScenario({ selections: [...scenario.selections.filter(item => item.missionId !== missionId), { ...current, ...change }] }); }
   function preset(value: "baseline" | "likely" | "all") { changeScenario({ selections: selectable.map(mission => ({ ...(scenario.selections.find(item => item.missionId === mission.id) || { missionId: mission.id, shiftDays: 0, teamScale: 1 }), included: value === "all" || value === "likely" && (mission.engagement?.pipeline?.confidence || 0) >= 70 })) }); }

@@ -34,6 +34,9 @@
 .sales p { margin: 6px 0 13px; color: #e3e7f1; font-size: 13px; line-height: 1.45; }
 .engagement .extension { width: fit-content; gap: 12px; border-radius: 7px; background: #ffd0b9; color: #28263a; min-height: 40px; padding: 8px 14px; font-weight: 650; font-size: 13px; }
 .extension:hover { background: #ffe2d3; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.portfolio { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; color: #d4dfff; font-weight: 600; font-size: 12px; }
+.portfolio:hover { text-decoration: underline; }
 .placementHeading { gap: 10px; color: #3651c1; }
 .placementHeading h2 { font-size: clamp(21px, 2.1vw, 29px); color: #202740; letter-spacing: -.04em; }
 .placements .summary { font-size: 14px; line-height: 1.5; color: #4a5671; margin: 4px 0 15px; }

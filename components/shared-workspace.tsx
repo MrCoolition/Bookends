@@ -11,6 +11,9 @@ import { AdminSpreadsheetImport } from "./admin-spreadsheet-import";
 import { TeamStudio } from "./team-studio";
 import dynamic from "next/dynamic";
 
+const PortfolioTimeline = dynamic(() => import("./portfolio-timeline").then(module => module.PortfolioTimeline), {
+  loading: () => <p role="status">Loading portfolio timeline…</p>,
+});
 const PipelineStudio = dynamic(() => import("./pipeline-studio").then(module => module.PipelineStudio), { loading: () => <main className="pf-app" role="status">Opening your planning workspace…</main> });
 
 const BROWSER_KEY = "bookends.local-admin.v1";
@@ -39,7 +42,7 @@ function readBrowserSetup(): LocalAdminStore | null {
   try { const raw = window.localStorage.getItem(BROWSER_KEY); return raw ? parseLocalAdminStore(raw) : null; } catch { return null; }
 }
 
-export function SharedWorkspace({ view = "admin" }: { view?: "admin" | "studio" | "pipeline" }) {
+export function SharedWorkspace({ view = "admin", focus }: { view?: "admin" | "studio" | "pipeline" | "portfolio"; focus?: string }) {
   const [store, setStore] = useState<LocalAdminStore | null>(null);
   const storeRef = useRef<LocalAdminStore | null>(null);
   const [loading, setLoading] = useState(true), [locked, setLocked] = useState(false), [configured, setConfigured] = useState(true);
@@ -204,7 +207,18 @@ export function SharedWorkspace({ view = "admin" }: { view?: "admin" | "studio" 
 
   return <>
     {store ? <div className={locked ? "shared-preserved-draft" : undefined} inert={locked} aria-hidden={locked || undefined}>
-      {view === "pipeline" ? <>{controls}<PipelineStudio data={store.data} save={save} refresh={loadStore} onSignOut={() => void signOut()} /></> : view === "studio" ? <>{controls}<TeamStudio data={store.data} save={save} refresh={loadStore} onSignOut={() => void signOut()} /></> : <AdminWorkspace initialData={store.data} localTransport={{ save, refresh: loadStore }} localControls={controls} storageMode="shared" />}
+      {view === "portfolio" ? <>
+        {controls}
+        <div className="ts-app ts-portfolio-nav-shell">
+          <header className="ts-nav">
+            <a className="ts-brand" href="/studio" aria-label="BOOKENDS Team Studio"><span>[<i>:</i>]</span>BOOKENDS</a>
+            <nav aria-label="Workspace"><a href="/studio">Team Studio</a><a href="/pipeline">What if</a><a href="/admin">Admin</a></nav>
+          </header>
+        </div>
+        <main className="ts-portfolio-main">
+          <PortfolioTimeline data={store.data} today={new Date().toLocaleDateString("en-CA")} initialMissionId={focus}/>
+        </main>
+      </> : view === "pipeline" ? <>{controls}<PipelineStudio data={store.data} save={save} refresh={loadStore} onSignOut={() => void signOut()} /></> : view === "studio" ? <>{controls}<TeamStudio data={store.data} save={save} refresh={loadStore} onSignOut={() => void signOut()} /></> : <AdminWorkspace initialData={store.data} localTransport={{ save, refresh: loadStore }} localControls={controls} storageMode="shared" />}
       {notice && <div className="shared-toast" role="status"><Check size={17}/><span>{notice}</span><button aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={16}/></button></div>}
       {backup && <SharedBackupDialog review={backup} current={store} busy={busy} error={backupError} onClose={() => { if (!busy) { setBackup(null); setBackupError(""); } }} onRestore={() => void restoreBackup()} />}
     </div> : !locked ? <main className="shared-gate"><a className="shared-wordmark" href="/">[·] BOOKENDS</a><div className="shared-gate-card"><Cloud size={30} /><h1>{loading ? "Opening your workspace." : "Let’s reconnect."}</h1><p role={loadError ? "alert" : "status"}>{loadError || "Bringing your people and possibilities together…"}</p>{!loading && <button className="admin-button admin-primary" onClick={() => void refreshVisible()}><RefreshCw size={16} /> Try again</button>}</div></main> : null}
